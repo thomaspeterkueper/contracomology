@@ -1,0 +1,10 @@
+{
+  "target": "KG",
+  "title": "exports/contracomology-0.1.json an KG-0017 und die KON-Entity-Records angleichen",
+  "reason": "Beim Abschluss von KG.KON-000001 (Ökosystem-Kreislauf, 21.12.2026) fiel auf: exports/contracomology-0.1.json (Version 0.1.1, Stand 31.08.2026) führt CON:L1:paradigma-1/2/3 als canonical mit eigenen Kurzdefinitionen und CON:L1:ma-u/ma-ta-u als canonical_anchor mit definitionStatus pending_definition (Learning Contract KON-L1-000001: excludedUntilDefinitionApproved). docs/KG-0017-CONTRACOMOLOGY-CANON.md (Governance-Korrektur 07.10.2026) sagt dagegen: CON:L1:paradigma-1/2/3 sind keine kanonischen IDs (kanonisch: MOD:L2:paradigma-bach/-chopin/-wagner), ma-u und ma-ta-u tragen Definitionen und [R]; Exporte dürfen keine konkurrierende Fachdefinition etablieren (Schichtung Punkt 3). Consumer übernehmen die alte Fassung: noxiagame lib/game/crew/contracomology.ts (CONTRACOMOLOGY_REFERENCES) und der SSF-Learning-Contract lehren CON:L1:paradigma-1/2/3.",
+  "requested_change": "exports/contracomology-0.1.json aus den normativen Entity-Records neu ableiten: Paradigmen als MOD:L2:paradigma-bach/-chopin/-wagner (CON:L1:paradigma-1/2/3 höchstens als didaktische Perspektivbegriffe ohne eigene Entity-Identität oder mit Deprecation-Verweis), Definitionen und Status von CON:L1:ma-u/ma-ta-u aus den Entity-Records übernehmen und den Learning Contract KON-L1-000001 (teaches/excludedUntilDefinitionApproved) entsprechend prüfen. Danach betroffene Consumer (NOXIA, SSF, CONTRA) per Request über geänderte Referenzen informieren.",
+  "expected_result": "exports/contracomology-0.1.json widerspricht KG-0017 und den Entity-Records nicht mehr; Versionssprung des Exports; Requests an betroffene Consumer, falls sich Referenz-IDs ändern.",
+  "priority": "medium",
+  "parent_task": "KG.KON-000001",
+  "depth": 1
+}
