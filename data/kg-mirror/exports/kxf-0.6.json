@@ -1,0 +1,75 @@
+{
+  "schema": "KXF-0.6",
+  "name": "KUEPER Exchange Format",
+  "version": "0.6.22",
+  "status": "draft_productive",
+  "updated": "2026-12-22",
+  "records": {
+    "entities": [
+      {
+        "id": "CON:L1:zeitform",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Zeitform",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:avi-punkt",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "AVI-Punkt",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:oem",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Omnizedentes Entfaltungsmodul",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:ma-u",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Ma'U",
+        "status": "canonical_anchor",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:ma-ta-u",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Ma'Ta'U",
+        "status": "canonical_anchor",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:paradigma-1",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Objektperspektive",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:paradigma-2",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Beziehungsperspektive",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      },
+      {
+        "id": "CON:L1:paradigma-3",
+        "type": "Concept",
+        "domain": "KON",
+        "name": "Transformationsperspektive",
+        "status": "canonical",
+        "epistemicStatus": "W"
+      }
+    ]
+  }
+}

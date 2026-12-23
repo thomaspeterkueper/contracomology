@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 const KG_REPO = 'thomaspeterkueper/kueper-knowledge-graph';
-const KG_RAW_ROOT = `https://raw.githubusercontent.com/${KG_REPO}/main`;
-const KG_RAW = `${KG_RAW_ROOT}/exports`;
-const KG_REGISTRY = `${KG_RAW_ROOT}/registry`;
+/** Öffentlicher Auszug aus dem privaten KG; Pflege über scripts/sync-kg-mirror.mjs. */
+const KG_MIRROR = join(process.cwd(), 'data', 'kg-mirror');
 
 export const CONTRACOMOLOGY_DOMAIN = 'KON';
 export const CONTRACOMOLOGY_SYSTEM = 'SYS:KUEPER:contracomology';
@@ -14,28 +16,20 @@ export const LEGAL_DOCUMENT_REFS = {
 export type LegalKind = keyof typeof LEGAL_DOCUMENT_REFS;
 type Json = Record<string, unknown>;
 
-async function fetchJson<T = Json>(url: string): Promise<T | null> {
+async function readMirror(path: string): Promise<string> {
   try {
-    const res = await fetch(url, { next: { revalidate: 3600 } });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
+    return await readFile(join(KG_MIRROR, path), 'utf8');
+  } catch (cause) {
+    throw new Error(`KG mirror file data/kg-mirror/${path} is unavailable; run scripts/sync-kg-mirror.mjs`, { cause });
   }
 }
 
-async function fetchText(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, { next: { revalidate: 3600 } });
-    if (!res.ok) return null;
-    return await res.text();
-  } catch {
-    return null;
-  }
+async function readMirrorJson<T = Json>(path: string): Promise<T> {
+  return JSON.parse(await readMirror(path)) as T;
 }
 
-async function kg<T = Json>(file: string): Promise<T | null> {
-  return fetchJson<T>(`${KG_RAW}/${file}`);
+async function kg<T = Json>(file: string): Promise<T> {
+  return readMirrorJson<T>(`exports/${file}`);
 }
 
 function records(obj: Json | null, key: string): Json[] {
@@ -121,7 +115,7 @@ type LegalMaster = {
 type DocumentRegistry = { records?: Json[] };
 
 export async function getLegalInfo(): Promise<LegalInfo> {
-  const data = await fetchJson<LegalMaster>(`${KG_REGISTRY}/legal/impressum-master.json`);
+  const data = await readMirrorJson<LegalMaster>('registry/legal/impressum-master.json');
   const r = data?.responsible;
   if (!r?.name || !r.address || !r.email) {
     throw new Error('Required KG legal source LEGAL:L3:impressum-master is unavailable or incomplete');
@@ -142,37 +136,37 @@ function resolveTemplate(text: string, info: LegalInfo): string {
     .replaceAll('{{ impressum.updated }}', info.updated);
 }
 
-function normalizeSourceRepository(value: unknown): string {
-  const candidate = String(value ?? '');
-  return /^[^/]+\/[^/]+$/.test(candidate) ? candidate : KG_REPO;
-}
-
 function documentStatus(body: string, fallback: string): string {
   const match = body.match(/\*\*Status:\*\*\s*`([^`]+)`/i);
   return match?.[1] ?? fallback;
 }
 
-export async function getLegalDocument(kind: Exclude<LegalKind, 'imprint'>): Promise<{ body: string; status: string }> {
-  const [registry, info] = await Promise.all([
+type MirrorManifest = { withheld?: { sourcePath: string }[] };
+
+export type LegalDocument = { released: true; body: string; status: string } | { released: false };
+
+/** Liefert den Rechtstext oder `released: false`, wenn der KG-Text noch nicht freigegeben ist. */
+export async function getLegalDocument(kind: Exclude<LegalKind, 'imprint'>): Promise<LegalDocument> {
+  const [registry, manifest, info] = await Promise.all([
     kg<DocumentRegistry>('document-references-0.1.json'),
+    readMirrorJson<MirrorManifest>('MANIFEST.json'),
     getLegalInfo(),
   ]);
-  if (!registry) throw new Error('Required KG document-references registry is unavailable');
 
   const id = LEGAL_DOCUMENT_REFS[kind];
   const record = (registry.records ?? []).find((entry) => entry.id === id);
   if (!record) throw new Error(`Required KG legal DocumentReference ${id} is missing`);
 
-  const sourceRepository = normalizeSourceRepository(record.sourceRepository);
   const sourcePath = String(record.sourcePath ?? '');
-  if (!sourcePath) throw new Error(`Required KG legal DocumentReference ${id} has no sourcePath`);
+  if (record.sourceRepository !== KG_REPO || !sourcePath) {
+    throw new Error(`KG legal DocumentReference ${id} does not point to a mirrored source`);
+  }
+  if (manifest.withheld?.some((entry) => entry.sourcePath === sourcePath)) return { released: false };
 
-  const rawBody = await fetchText(`https://raw.githubusercontent.com/${sourceRepository}/main/${sourcePath}`);
-  if (!rawBody) throw new Error(`Required KG legal source ${sourceRepository}/${sourcePath} is unavailable`);
-
-  const body = resolveTemplate(rawBody, info);
+  const rawBody = await readMirror(sourcePath);
   return {
-    body,
+    released: true,
+    body: resolveTemplate(rawBody, info),
     status: documentStatus(rawBody, String(record.status ?? 'unknown')),
   };
 }
