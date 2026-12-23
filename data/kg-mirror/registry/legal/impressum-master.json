@@ -1,0 +1,11 @@
+{
+  "schema": "KUEPER-LEGAL-REGISTRY-0.1",
+  "id": "LEGAL:L3:impressum-master",
+  "status": "canonical",
+  "updated": "2026-07-19",
+  "responsible": {
+    "name": "Thomas Peter Küper",
+    "address": "Mörfelder Landstraße 103, 60598 Frankfurt am Main, Deutschland",
+    "email": "t.kueper@camaleo.de"
+  }
+}

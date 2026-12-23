@@ -1,0 +1,20 @@
+{
+  "schema": "KUEPER-KNOWLEDGE-DOMAINS-0.1",
+  "name": "KUEPER Knowledge Domains Registry",
+  "version": "0.1.5",
+  "status": "draft_productive",
+  "updated": "2026-09-28",
+  "records": {
+    "knowledge_domains": [
+      {
+        "id": "KD:KON:N1",
+        "type": "KnowledgeDomain",
+        "code": "KON",
+        "level": "N1",
+        "title": "Kontrakomologie - Orientierung",
+        "description": "Orientierung im vom Kurator gesetzten Wissenschaftszweig Contracomology/Kontrakomologie. Werk-Theorie; kein empirischer Befund und nicht peer-reviewed.",
+        "parent": null
+      }
+    ]
+  }
+}
