@@ -58,7 +58,7 @@ Contracomology führt keine eigene Liste von Archiven. Die vorhandenen KG-Felder
 | Welchem System gehört das Dokument? | Dokument-Record (`docs/DOCUMENT-ARCHITECTURE.md` im KG) | `system` |
 | Wo liegt der Volltext? | Dokument-Record | `sourceRepository`, `sourcePath` |
 
-Umsetzung: `getArchiveSystems()` und `resolveArchive()` in `lib/kg.ts`. ID-Präfixe wie `DOC:OTA:` werden nicht ausgewertet. Fehlt `system`, oder ist das Archiv nicht freigegeben, bleibt das Ergebnis `null`; es gibt keinen lokalen Ersatzwert. `exports/system-registry-0.1.json` wird derzeit nicht gespiegelt, weil keine Seite die Archivauflösung aufruft; bis dahin meldet `getArchiveSystems()` die fehlende Datei.
+Umsetzung: `getArchiveSystems()` und `resolveArchive()` in `lib/kg.ts`. ID-Präfixe wie `DOC:OTA:` werden nicht ausgewertet. Fehlt `system` oder ist das Archiv nicht freigegeben, bleibt das Ergebnis `null`; es gibt keinen lokalen Ersatzwert. `exports/system-registry-0.1.json` wird derzeit nicht gespiegelt, weil keine Seite die Archivauflösung aufruft; bis dahin meldet `getArchiveSystems()` die fehlende Datei.
 
 Ein neues Archiv wird im KG eingetragen, nicht hier. Welche Dokumente zu Contracomology gehören, regelt weiterhin KG.KON-000012.
 
