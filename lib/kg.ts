@@ -4,6 +4,7 @@ const KG_RAW = `${KG_RAW_ROOT}/exports`;
 const KG_REGISTRY = `${KG_RAW_ROOT}/registry`;
 
 export const CONTRACOMOLOGY_DOMAIN = 'KON';
+export const CONTRACOMOLOGY_SYSTEM = 'SYS:KUEPER:contracomology';
 export const LEGAL_DOCUMENT_REFS = {
   imprint: 'DOC:KUE:LEGAL-IMPRINT-DE',
   privacy: 'DOC:KUE:LEGAL-PRIVACY-DE',
@@ -99,8 +100,8 @@ export async function getContracomologyDocuments(): Promise<DocumentRef[]> {
       id: String(d.id),
       title: d.title ? String(d.title) : undefined,
       system: d.system ? String(d.system) : undefined,
-      repo: d.repo ? String(d.repo) : undefined,
-      path: d.path ? String(d.path) : undefined,
+      repo: d.sourceRepository ? String(d.sourceRepository) : undefined,
+      path: d.sourcePath ? String(d.sourcePath) : undefined,
       status: d.status ? String(d.status) : undefined,
     }));
 }
@@ -176,12 +177,22 @@ export async function getLegalDocument(kind: Exclude<LegalKind, 'imprint'>): Pro
   };
 }
 
-export function resolveArchive(doc: DocumentRef): { system: string; label: string } | null {
-  if (doc.system === 'SYS:KUEPER:ota' || doc.id.startsWith('DOC:OTA:')) {
-    return { system: 'SYS:KUEPER:ota', label: 'OverTime Archive' };
-  }
-  if (doc.system === 'SYS:KUEPER:kueper-com' || doc.id.startsWith('DOC:KUE:')) {
-    return { system: 'SYS:KUEPER:kueper-com', label: 'kueper.com' };
-  }
-  return null;
+export type ArchiveSystem = { system: string; label: string };
+export type ArchiveTarget = ArchiveSystem & { repo?: string; path?: string };
+
+/** Volltext-Archive laut KG-System-Registry (`resolves_fulltext_from` des Contracomology-Records). */
+export async function getArchiveSystems(): Promise<ArchiveSystem[]> {
+  const registry = await kg<{ records?: Json[] }>('system-registry-0.1.json');
+  const systems = registry?.records ?? [];
+  const own = systems.find((s) => s.id === CONTRACOMOLOGY_SYSTEM);
+  const allowed = Array.isArray(own?.resolves_fulltext_from) ? own.resolves_fulltext_from : [];
+  return systems
+    .filter((s) => allowed.includes(s.id) && s.name)
+    .map((s) => ({ system: String(s.id), label: String(s.name) }));
+}
+
+/** Ordnet ein Dokument allein über sein Feld `system` einem Archiv zu; ohne Registry-Treffer `null`. */
+export function resolveArchive(doc: DocumentRef, archives: ArchiveSystem[]): ArchiveTarget | null {
+  const archive = archives.find((a) => a.system === doc.system);
+  return archive ? { ...archive, repo: doc.repo, path: doc.path } : null;
 }
