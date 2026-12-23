@@ -52,13 +52,13 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
         {(k === 'privacy' || k === 'terms') && (
           locale !== 'de' ? (
             <p className="empty">Die autoritative Fassung dieses Rechtstexts liegt derzeit nur auf Deutsch vor.</p>
-          ) : legalDocument ? (
+          ) : legalDocument?.released ? (
             <div>
               <p className="meta">Status: {legalDocument.status} · Quelle: KUEPER Knowledge Graph</p>
               <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.8', color: '#555' }}>{legalDocument.body}</div>
             </div>
           ) : (
-            <p className="empty">Der kanonische Rechtstext konnte nicht aus dem Knowledge Graph geladen werden.</p>
+            <p className="empty">Dieser Rechtstext liegt als Entwurf vor und ist noch nicht zur Veröffentlichung freigegeben. Verantwortlicher und Kontakt stehen im <Link href={`/${locale}/legal/imprint`}>Impressum</Link>.</p>
           )
         )}
 
