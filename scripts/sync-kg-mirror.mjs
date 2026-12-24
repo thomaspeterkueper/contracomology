@@ -60,13 +60,20 @@ const EXTRACTS = {
   }),
   'exports/document-references-0.1.json': (d) => ({
     ...pick(d, HEAD_FIELDS),
-    records: Object.entries(LEGAL_TEXTS).map(([id, path]) => {
-      const r = required((d.records ?? []).find((x) => x.id === id), `DocumentReference ${id} fehlt`);
-      if (r.sourceRepository !== REPO || r.sourcePath !== path) {
-        throw new Error(`${id} zeigt auf ${r.sourceRepository}/${r.sourcePath}; Auswahl im Skript prüfen`);
-      }
-      return pick(r, ['id', 'type', 'title', 'language', 'status', 'sourceRepository', 'sourcePath']);
-    }),
+    records: [
+      ...Object.entries(LEGAL_TEXTS).map(([id, path]) => {
+        const r = required((d.records ?? []).find((x) => x.id === id), `DocumentReference ${id} fehlt`);
+        if (r.sourceRepository !== REPO || r.sourcePath !== path) {
+          throw new Error(`${id} zeigt auf ${r.sourceRepository}/${r.sourcePath}; Auswahl im Skript prüfen`);
+        }
+        return pick(r, ['id', 'type', 'title', 'language', 'status', 'sourceRepository', 'sourcePath']);
+      }),
+      // Kanonische Dokumente der KON-Domäne (KG.KON-000012); Entwürfe bleiben privat.
+      ...(d.records ?? [])
+        .filter((r) => !LEGAL_TEXTS[r.id] && r.status === 'canonical'
+          && (r.relatedKnowledgeDomains ?? []).some((id) => id.startsWith('KD:KON:')))
+        .map((r) => pick(r, ['id', 'type', 'system', 'title', 'language', 'status', 'sourceRepository', 'sourcePath', 'relatedKnowledgeDomains'])),
+    ],
   }),
 };
 
