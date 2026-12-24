@@ -1,0 +1,10 @@
+{
+  "target": "KG",
+  "title": "Freigabestatus der Rechtstexte maschinenlesbar am DocumentReference führen",
+  "reason": "KG.KON-000015 (Contracomology): exports/document-references-0.1.json führt DOC:KUE:LEGAL-PRIVACY-DE und DOC:KUE:LEGAL-TERMS-DE mit status canonical, die Texte registry/legal/datenschutz.de.md und registry/legal/terms.de.md tragen dagegen draft_productive und „nicht juristisch freigegeben“. PR #338 entfernt die Statuszeile aus beiden Texten und hält den Prüfstatus nur intern (Issue #337). Danach bliebe Consumern nur der Registry-Wert canonical, der eine Freigabe vortäuscht. scripts/sync-kg-mirror.mjs in Contracomology hält die Texte ohne Statuszeile zurück und könnte sie auch nach einer echten Freigabe nicht erkennen.",
+  "requested_change": "Im Rahmen von Issue #337 festlegen und in registry/legal/README.md dokumentieren, welches Feld die öffentliche Freigabe eines Rechtstexts anzeigt. Vorschlag: ein eigenes Feld am DocumentReference in exports/document-references-0.1.json (z. B. releaseStatus mit draft oder released, dazu Datum und Fassung), getrennt von status, das nur die kanonische Quelle bezeichnet. Bis zur juristischen Freigabe durch Thomas steht es bei beiden Texten auf draft. Vor dem Merge von PR #338 umsetzen oder dort aufnehmen.",
+  "expected_result": "Consumer lesen den Freigabestatus beider Rechtstexte aus genau einem dokumentierten Feld; kein Registry-Wert widerspricht dem Prüfstand der Texte; Contracomology erhält den Feldnamen, um scripts/sync-kg-mirror.mjs und lib/kg.ts umzustellen.",
+  "priority": "high",
+  "parent_task": "KG.KON-000015",
+  "depth": 1
+}
