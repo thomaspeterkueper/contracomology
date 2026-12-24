@@ -83,13 +83,15 @@ export async function getContracomologyConcepts(): Promise<Concept[]> {
     }));
 }
 
+/**
+ * Dokumente der KON-Domäne: allein über `relatedKnowledgeDomains` der KG-DocumentReferences,
+ * nie über ID- oder Titelmuster (KG.KON-000012).
+ */
 export async function getContracomologyDocuments(): Promise<DocumentRef[]> {
-  const data = await kg('kxf-0.6.json');
-  const docs = records(data, 'documents').length
-    ? records(data, 'documents')
-    : records(data, 'entities').filter((e) => e.type === 'Document');
-  return docs
-    .filter((d) => /:KON\b|contracomolog|kontrakomolog/i.test(String(d.id) + String(d.title ?? '')))
+  const data = await kg<DocumentRegistry>('document-references-0.1.json');
+  return (data.records ?? [])
+    .filter((d) => Array.isArray(d.relatedKnowledgeDomains)
+      && d.relatedKnowledgeDomains.some((id) => String(id).startsWith(`KD:${CONTRACOMOLOGY_DOMAIN}:`)))
     .map((d) => ({
       id: String(d.id),
       title: d.title ? String(d.title) : undefined,
