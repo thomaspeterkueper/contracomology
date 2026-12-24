@@ -60,7 +60,13 @@ Contracomology führt keine eigene Liste von Archiven. Die vorhandenen KG-Felder
 
 Umsetzung: `getArchiveSystems()` und `resolveArchive()` in `lib/kg.ts`. ID-Präfixe wie `DOC:OTA:` werden nicht ausgewertet. Fehlt `system` oder ist das Archiv nicht freigegeben, bleibt das Ergebnis `null`; es gibt keinen lokalen Ersatzwert. `exports/system-registry-0.1.json` wird derzeit nicht gespiegelt, weil keine Seite die Archivauflösung aufruft; bis dahin meldet `getArchiveSystems()` die fehlende Datei.
 
-Ein neues Archiv wird im KG eingetragen, nicht hier. Welche Dokumente zu Contracomology gehören, regelt weiterhin KG.KON-000012.
+Ein neues Archiv wird im KG eingetragen, nicht hier.
+
+## Dokumentauswahl (Consumer-Vertrag, KG.KON-000012)
+
+Ein Dokument gehört zu Contracomology, wenn sein DocumentReference in `exports/document-references-0.1.json` unter `relatedKnowledgeDomains` eine Domäne `KD:KON:*` nennt. Das Feld gehört bereits zum Dokumentvertrag des KG (`docs/DOCUMENT-ARCHITECTURE.md`, `docs/KXF-SPEC.md`); eine Sonderregel für Contracomology ist nicht nötig. IDs, Titel und `system` entscheiden nicht über die Zugehörigkeit.
+
+Umsetzung: `getContracomologyDocuments()` in `lib/kg.ts`. Der Mirror nimmt nur Dokumente mit `status: canonical` auf. Solange der KG keinem Dokument eine KON-Domäne zuordnet, ist die Liste leer; Zuordnungen werden im KG gepflegt, nicht hier.
 
 ## Mehrsprachigkeit
 
