@@ -22,7 +22,7 @@ Nur über die Adapter (`lib/kg.ts`, Archiv-Resolver) und nie als lokale Literale
 | --- | --- |
 | Begriffsdefinitionen (`CON:*`), Domänenbeschreibungen (`KD:KON:*`) | `SYS:KUEPER:knowledge-graph` |
 | Modelle, Zeitformen-Typologie, Paradigmen und Werkinterpretationen | KG (Struktur) bzw. Archiv-Volltext |
-| Kursinhalte, Module, Lernpfade, Fortschritt | KG-Kurskatalog bzw. SSF (KG.KON-000013) |
+| Kursinhalte, Module, Lernpfade, Fortschritt | `SYS:KUEPER:ssf`; IDs und Relationen im KG (`docs/source-of-truth.md` in `kueper-ecosystem`) |
 | Dokumentmetadaten und Volltexte (`DOC:*`) | KG-Records, `SYS:KUEPER:ota`, `SYS:KUEPER:kueper-com` |
 | Impressum, Datenschutz, Nutzungsbedingungen | KG-Legal-Records (KG.KON-000009/-000010/-000015) |
 
